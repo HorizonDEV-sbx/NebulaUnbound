@@ -74,7 +74,16 @@ void main() {
 #endif
     if (openSky) {
         vec3 rdSky = mat3(gbufferModelViewInverse) * normalize(screenToView(vec3(unjitter(uv), 1.0)));
+#ifdef DIM_END
+        color += spaceCelestial(rdSky);
+#else
         color += skyCelestial(rdSky, sunDir, -sunDir, sunE, moonE) * celestialOcclusion(clouds.a) / max(clouds.a, 1e-4);
+  #ifdef AURORA
+        // The aurora is far above the clouds: hidden by them like the stars, but it glows
+        // softly through thin cloud (no steep occlusion, it is not a point source).
+        color += skyAurora(rdSky, sunDir, ignT(gl_FragCoord.xy), AURORA_STEPS);
+  #endif
+#endif
     }
     color = color * clouds.a + clouds.rgb;
 

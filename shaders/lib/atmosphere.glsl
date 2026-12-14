@@ -5,6 +5,9 @@
 // =====================================================================================
 #ifndef ATMOSPHERE_GLSL
 #define ATMOSPHERE_GLSL
+#include "/lib/noise.glsl"
+#include "/lib/space.glsl"
+#include "/lib/aurora.glsl"
 
 const float R_PLANET = 6371e3;
 const float R_ATMOS  = 6471e3;
@@ -122,6 +125,9 @@ vec3 skyLutDir(vec2 fragCoord) {
 // Sky radiance = LUT (Rayleigh, moon, multiple scattering) + the sun's Mie term from the upper half of colortex4,
 // with the sharp Mie phase evaluated per pixel.
 vec3 sampleSky(vec3 dirPlayer) {
+#ifdef DIM_END
+    return spaceBackground(dirPlayer);
+#endif
     // Below the horizon the LUT holds rays that hit the planet: a flat dark-grey "ground" that
     // shows up as a hard grey band wherever the world ends. Minecraft has no real ground out
     // there, so we continue the horizon haze downward instead, darkening it gently.

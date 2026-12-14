@@ -27,7 +27,7 @@ uniform float sunAngle;
 uniform float centerDepthSmooth;
 uniform float eyeAltitude;
 uniform float nightVision, blindness, darknessFactor;
-uniform int   frameCounter, worldTime, moonPhase;
+uniform int   frameCounter, worldTime, worldDay, moonPhase;
 uniform int   isEyeInWater;
 uniform int   renderStage;
 uniform int   heldBlockLightValue, heldBlockLightValue2;

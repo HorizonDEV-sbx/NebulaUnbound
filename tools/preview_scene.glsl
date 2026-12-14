@@ -13,7 +13,14 @@ void main() {
     vec3 viewPos = screenToView(vec3(uv, 1.0));
     vec3 rd = normalize(mat3(gbufferModelViewInverse) * viewPos);
     vec3 sunDir = normalize(mat3(gbufferModelViewInverse) * sunPosition);
+#ifdef DIM_END
+    vec3 c = sampleSky(rd) + spaceCelestial(rd);
+#else
     vec3 c = sampleSky(rd) + skyCelestial(rd, sunDir, -sunDir, fetchSunColor(), fetchMoonColor());
+  #ifdef AURORA
+    for (int k = 0; k < 8; k++) c += skyAurora(rd, sunDir, (float(k) + 0.5) / 8.0, AURORA_STEPS) / 8.0;   // what TAA converges to
+  #endif
+#endif
     outColor = vec4(c, 1.0);
 }
 #endif

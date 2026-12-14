@@ -91,6 +91,18 @@ const float voxelDistance = 64.0;     // Iris `shadow.culling = reversed`: no sh
 #define CLOUD_ALTITUDE 900.0          // [400.0 600.0 800.0 900.0 1200.0 1600.0]
 #define CLOUD_THICKNESS 700.0         // [300.0 500.0 700.0 900.0 1200.0]
 #define CLOUD_SPEED 1.0               // [0.0 0.5 1.0 2.0 4.0]
+
+// Night sky
+#define AURORA                        // aurora borealis on clear nights
+#define AURORA_BRIGHTNESS 1.0         // [0.25 0.5 0.75 1.0 1.5 2.0 3.0]
+#define AURORA_FREQUENCY 2            // [0 1 2 3] 0 = rare, 1 = some nights, 2 = most nights, 3 = every night
+#define AURORA_SPEED 1.0              // [0.0 0.5 1.0 2.0 4.0]
+#define AURORA_STEPS 24               // [12 16 24 32 48]
+
+// The End
+#define END_SATURN                    // Saturn in the sky of the End
+#define END_SKY_BRIGHTNESS 1.0        // [0.25 0.5 0.75 1.0 1.5 2.0]
+#define END_LIGHT_ILLUMINANCE 2.0     // [0.5 1.0 1.5 2.0 3.0 4.0] light of the distant star lighting the End islands
 #define VOLUMETRIC_FOG
 #define VL_STEPS 12                   // [6 8 10 12 16 24 32]
 #define FOG_DENSITY 1.0               // [0.0 0.25 0.5 0.75 1.0 1.5 2.0 3.0]
@@ -167,6 +179,10 @@ const float voxelDistance = 64.0;     // Iris `shadow.culling = reversed`: no sh
 #ifdef SSR_ENABLED
 #endif
 #ifdef SSR_ROUGH_REFLECTIONS
+#endif
+#ifdef AURORA
+#endif
+#ifdef END_SATURN
 #endif
 #ifdef VOLUMETRIC_CLOUDS
 #endif

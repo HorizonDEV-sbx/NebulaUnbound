@@ -28,6 +28,9 @@ flat out vec3 skyAmbient;
 void main() {
     texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
     lmcoord  = saturate(((gl_TextureMatrix[1] * gl_MultiTexCoord1).xy - 1.0 / 32.0) * 16.0 / 15.0);
+#ifdef DIM_END
+    lmcoord.y = 1.0;
+#endif
     glcolor  = gl_Color;
     blockId  = int(mc_Entity.x + 0.5);
     vec4 vp = gl_ModelViewMatrix * gl_Vertex;

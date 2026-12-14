@@ -15,7 +15,7 @@ def inline(path, variant, seen):
             p=ROOT+m.group(1)
             if p in seen: continue
             seen.add(p)
-            if p.endswith('settings.glsl'): out.append(settings_variant(open(p).read(),**variant))
+            if p.endswith('settings.glsl'): out.append(settings_variant(open(p).read(),**{k:x for k,x in variant.items() if k!='defs'}))
             else: out.append(inline(p,variant,seen))
         else: out.append(line)
     return '\n'.join(out)
@@ -25,6 +25,7 @@ def build(f, variant, dh):
     src=inline(f,variant,set())
     for b in BUILTINS: src=re.sub(r'\bgl_%s\b'%b,'nu_'+b,src)
     shim='#define DISTANT_HORIZONS\n#define DISTANT_HORIZONS_TEXTURES\n' if dh else ''
+    shim+=''.join('#define %s\n'%d for d in variant.get('defs',[]))
     # Iris-provided macros: exercised in the dh=1 builds, absent (fallback paths) in dh=0.
     if dh: shim+='#define MC_RENDER_STAGE_TERRAIN_TRANSLUCENT 17\n#define IRIS_FEATURE_BLOCK_EMISSION_ATTRIBUTE\n'
     if vert:
@@ -44,6 +45,8 @@ variants={
  'debug6':dict(vals={'DEBUG_VIEW':'6','TONEMAP':'2'}),
  'ssgi':dict(off=['VOXEL_PATH_TRACING'],vals={'RESTIR_SPATIAL_SAMPLES':'0'}),
  'lightonly':dict(off=['VOXEL_PATH_TRACING','GI_ENABLED']),
+ 'end':dict(defs=['DIM_END']),
+ 'noaurora':dict(off=['AURORA','END_SATURN']),
 }
 fails=0
 os.makedirs(S+'/out',exist_ok=True)

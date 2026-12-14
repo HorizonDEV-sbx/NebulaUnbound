@@ -23,4 +23,5 @@ tools/                 offline compile + link checker (macOS): ./tools/build.sh
 
 ## Status
 * **Phase 1:** complete raster + screen-space path traced pipeline: physical sky, PCSS, SSR, water, clouds, fog, LabPBR, POM, SSS, DOF, bloom, TAA. Tested in-game (Iris, macOS).
+* **Sky:** aurora borealis on clear nights, more active on some nights than others. In the End the sky is deep space: a galaxy band, nebulae, coloured stars and a ray traced Saturn with its rings.
 * **Phase 2:** voxel path tracing with ReSTIR GI (temporal + spatial reuse) and colored block light that propagates through the world. The voxel world is built by a geometry shader in the shadow pass, with no compute shaders, so it also runs on macOS OpenGL 4.1. Quality/Ultra/Extreme turn on path tracing, Balanced keeps only colored light, and Performance turns both off.

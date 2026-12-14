@@ -48,6 +48,9 @@ vec3 traceReflection(vec3 viewPos, vec3 r, float skyLm, float dither, out float 
 #endif
     vec3 rPlayer = mat3(gbufferModelViewInverse) * r;
     vec3 sky = sampleSky(rPlayer);
+#if defined AURORA && !defined DIM_END
+    sky += skyAurora(rPlayer, normalize(mat3(gbufferModelViewInverse) * sunPosition), ignT(gl_FragCoord.xy), AURORA_STEPS / 2);
+#endif
     // The sun disc itself is added analytically by the caller's GGX term, not here.
     sky *= sqr(skyLm) * skyLm;
     vec3 scene = hitMask > 0.0 ? textureLod(colortex0, hit.xy, 0.0).rgb : vec3(0.0);

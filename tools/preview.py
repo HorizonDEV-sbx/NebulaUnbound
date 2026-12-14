@@ -1,5 +1,6 @@
 # Render a sky/sun preview PNG with the pack's real shaders (macOS).
-#   python3 tools/preview.py <name> <sunElevDeg> <camPitchDeg> [fovDeg] [width] [height]
+#   python3 tools/preview.py <name> <sunElevDeg> <camPitchDeg> [fovDeg] [width] [height] [camAzimuthOffsetDeg]
+#   Names starting with 'end' render The End (DIM_END).
 # Output: tools/build/preview_<name>.png
 import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,13 +44,14 @@ def main():
     files = []
     for n, body in progs:
         for st, ext in (('VSH', 'vsh'), ('FSH', 'fsh')):
-            dst = os.path.join(BUILD, 'pv_%s.%s' % (n, ext)); emit(body, st, dst); files.append(dst)
+            dst = os.path.join(BUILD, 'pv_%s.%s' % (n, ext)); emit(body, st, dst, '#define DIM_END\n' if name.startswith('end') else ''); files.append(dst)
     exe = os.path.join(BUILD, 'preview')
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(os.path.join(HERE, 'preview.c')):
         subprocess.check_call(['clang', '-w', '-O2', '-framework', 'OpenGL', os.path.join(HERE, 'preview.c'), '-o', exe])
     ppm = os.path.join(BUILD, 'preview_%s.ppm' % name)
     png = os.path.join(BUILD, 'preview_%s.png' % name)
-    subprocess.check_call([exe] + files + [ppm, el, '0', pitch, fov, w, h])
+    az = sys.argv[7] if len(sys.argv) > 7 else '0'
+    subprocess.check_call([exe] + files + [ppm, el, az, pitch, fov, w, h])
     subprocess.check_call(['sips', '-s', 'format', 'png', ppm, '--out', png], stdout=subprocess.DEVNULL)
     print(png)
 

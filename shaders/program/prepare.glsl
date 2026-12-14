@@ -40,6 +40,15 @@ vec3 weather(vec3 c, float amount) {
 void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     if (px.y >= 255) { outLut = vec4(0.0); return; }
+#ifdef DIM_END
+    // No atmosphere: the sky LUT is unused (sampleSky draws space). One distant star lights
+    // the islands with a cold violet-white; the ambient is the faint glow of the galaxy.
+    if (px.y != 127)    outLut = vec4(0.0);
+    else if (px.x == 0) outLut = vec4(vec3(0.82, 0.78, 1.0) * END_LIGHT_ILLUMINANCE, 1.0);
+    else if (px.x == 2) outLut = vec4(vec3(0.020, 0.016, 0.032) * END_SKY_BRIGHTNESS, 1.0);
+    else                outLut = vec4(0.0);
+    return;
+#endif
     bool mieHalf = px.y >= 128;
     if (px.y < 127 || mieHalf) {
         // Both halves trace the same view ray; the Mie half keeps the sun's Mie term, whose

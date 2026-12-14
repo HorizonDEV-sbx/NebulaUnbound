@@ -15,6 +15,9 @@ flat out int matId;
 void main() {
     glcolor = gl_Color;
     lmcoord = saturate(((gl_TextureMatrix[1] * gl_MultiTexCoord2).xy - 1.0 / 32.0) * 16.0 / 15.0);
+#ifdef DIM_END
+    lmcoord.y = 1.0;
+#endif
     vec4 vp = gl_ModelViewMatrix * gl_Vertex;
     viewPos = vp.xyz;
     normalView = normalize(gl_NormalMatrix * gl_Normal);

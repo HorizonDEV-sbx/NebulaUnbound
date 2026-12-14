@@ -45,7 +45,7 @@ void main() {
     float dither = ignT(gl_FragCoord.xy);
 
     outClouds = vec4(0.0, 0.0, 0.0, 1.0);
-#ifdef VOLUMETRIC_CLOUDS
+#if defined VOLUMETRIC_CLOUDS && !defined DIM_END
     if (isEyeInWater == 0)
         outClouds = renderClouds(rd, dist, lightDirPlayer, lightE, skyAmbient, dither);
 #endif

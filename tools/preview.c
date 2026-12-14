@@ -76,7 +76,8 @@ static void setCommon(GLuint p) {
 #define U3F(n, x, y, z) { GLint l = glGetUniformLocation(p, n); if (l >= 0) glUniform3f(l, x, y, z); }
     U1F("viewWidth", W); U1F("viewHeight", H); U1F("aspectRatio", W / H);
     U1F("near", 0.05f); U1F("far", 256.0f); U1F("sunAngle", sunAngleU); U1F("frameTime", 1.0f / 60.0f);
-    U1I("frameCounter", 0); U1I("moonPhase", 0);
+    U1I("frameCounter", 0); U1I("moonPhase", 0); U1I("worldDay", 3); U1F("frameTimeCounter", 37.0f);
+    U1I("noisetex", 16);
     U3F("cameraPosition", 0, 100, 0);
     UM4("gbufferModelView", MV); UM4("gbufferModelViewInverse", MVI);
     UM4("gbufferProjection", P); UM4("gbufferProjectionInverse", PI_);
@@ -127,6 +128,13 @@ int main(int argc, char** argv) {
     glEnableVertexAttribArray(0); glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 32, (void*)0);
     glEnableVertexAttribArray(1); glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, 32, (void*)16);
 
+    // Iris-like noisetex: 256x256 random values, bilinear, repeat.
+    unsigned char* nz = malloc(256 * 256 * 4); srand(7); for (int i = 0; i < 256 * 256 * 4; i++) nz[i] = rand() & 255;
+    GLuint tnoise; glGenTextures(1, &tnoise); glActiveTexture(GL_TEXTURE16); glBindTexture(GL_TEXTURE_2D, tnoise);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 256, 256, 0, GL_RGBA, GL_UNSIGNED_BYTE, nz);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glActiveTexture(GL_TEXTURE0);
     float one[4] = { 1, 1, 1, 1 };
     GLuint t4 = tex(256, 256, GL_RGBA16F, GL_RGBA, GL_FLOAT, NULL, 0);
     GLuint t0 = tex(W, H, GL_RGBA16F, GL_RGBA, GL_FLOAT, NULL, 1), t8 = tex(1, 1, GL_RGBA32F, GL_RGBA, GL_FLOAT, one, 0);
@@ -159,6 +167,7 @@ int main(int argc, char** argv) {
     float avg = exp2f(sl / sw);
     float key = 0.18f * (0.25f + 0.75f * fminf(fmaxf((avg - 0.0005f) / 0.0495f, 0), 1));
     float expo[4] = { fminf(fmaxf(key / avg, 0.03f), 25.0f), 0, 0, 1 };
+    if (getenv("PREVIEW_EXPOSURE")) expo[0] = atof(getenv("PREVIEW_EXPOSURE"));   // e.g. the exposure lit terrain would give
     // colortex9 = 512x513: light volume (zero here) + exposure texel at (0, 512)
     float* v9 = calloc(512 * 513 * 4, sizeof(float)); memcpy(v9 + 512 * 512 * 4, expo, sizeof expo);
     GLuint t9 = tex(512, 513, GL_RGBA32F, GL_RGBA, GL_FLOAT, v9, 0);

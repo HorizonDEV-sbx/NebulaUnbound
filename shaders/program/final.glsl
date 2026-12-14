@@ -42,7 +42,11 @@ void main() {
     vec4 clip = gbufferProjection * vec4(normalize(shadowLightPosition) * 100.0, 1.0);
     sunUV = clip.xy / max(clip.w, 1e-4) * 0.5 + 0.5;
     glareColor = vec3(0.0);
+#ifdef DIM_END
+    if (false) {
+#else
     if (clip.w > 0.0 && isEyeInWater == 0) {
+#endif
         vec3 lightE = sunAngle < 0.5 ? fetchSunColor() : fetchMoonColor();
         // Fade out smoothly as the sun leaves the frame instead of popping.
         vec2 edge = smoothstep(vec2(-0.15), vec2(0.05), sunUV) * smoothstep(vec2(1.15), vec2(0.95), sunUV);
